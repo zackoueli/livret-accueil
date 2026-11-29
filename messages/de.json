@@ -378,7 +378,7 @@
     "import": "Importieren",
     "importLocked": "Der KI-Import ist in Ihrem aktuellen Plan nicht verfügbar",
     "translate": "Übersetzen",
-    "translateLocked": "Die automatische Übersetzung ist dem Pro-Plan vorbehalten",
+    "translateLocked": "Die automatische Übersetzung ist ab dem Starter-Plan verfügbar",
     "translateTitle": "Die Mappe übersetzen",
     "proFeature": "Pro-Funktion",
     "viewOnline": "Mappe online ansehen",

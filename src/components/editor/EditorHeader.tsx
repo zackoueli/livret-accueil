@@ -33,7 +33,7 @@ export function EditorHeader({ onSave }: { onSave: () => void }) {
   const [showMenu, setShowMenu] = useState(false);
   const [menuPos, setMenuPos] = useState({ top: 0, right: 0 });
   const menuBtnRef = useRef<HTMLButtonElement>(null);
-  const { can, plan, isPaid } = usePlan();
+  const { can, plan, isPaid, translationLangLimit } = usePlan();
   const { user } = useAuthStore();
 
   useEffect(() => {
@@ -47,7 +47,8 @@ export function EditorHeader({ onSave }: { onSave: () => void }) {
 
   const limit = PLAN_LIMITS[plan].booklets;
   const canPublish = booklet.isPublished || publishedCount < limit;
-  const canTranslate = can("ai_import"); // même guard : Pro/Agence
+  // Traduction auto dès que le plan inclut au moins une langue (Starter : 3, Pro/Agence : 6)
+  const canTranslate = translationLangLimit > 0;
 
   const openUpgrade = (reason: string) => {
     setUpgradeReason(reason);

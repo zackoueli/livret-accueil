@@ -378,7 +378,7 @@
     "import": "Importa",
     "importLocked": "L'importazione con IA non è disponibile nel tuo piano attuale",
     "translate": "Traduci",
-    "translateLocked": "La traduzione automatica è riservata al piano Pro",
+    "translateLocked": "La traduzione automatica è disponibile a partire dal piano Starter",
     "translateTitle": "Tradurre il libretto",
     "proFeature": "Funzionalità Pro",
     "viewOnline": "Vedi il libretto online",

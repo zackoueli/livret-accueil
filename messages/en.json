@@ -378,7 +378,7 @@
     "import": "Import",
     "importLocked": "AI import is not available on your current plan",
     "translate": "Translate",
-    "translateLocked": "Automatic translation is reserved for the Pro plan",
+    "translateLocked": "Automatic translation is available from the Starter plan",
     "translateTitle": "Translate the book",
     "proFeature": "Pro feature",
     "viewOnline": "View the book online",

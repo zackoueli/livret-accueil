@@ -378,7 +378,7 @@
     "import": "Importer",
     "importLocked": "L'import IA n'est pas disponible sur votre plan actuel",
     "translate": "Traduire",
-    "translateLocked": "La traduction automatique est réservée au plan Pro",
+    "translateLocked": "La traduction automatique est disponible à partir du plan Starter",
     "translateTitle": "Traduire le livret",
     "proFeature": "Fonctionnalité Pro",
     "viewOnline": "Voir le livret en ligne",
