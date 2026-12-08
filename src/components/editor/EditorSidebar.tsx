@@ -38,7 +38,7 @@ const FREE_MODULE_TYPES: ModuleType[] = ["addons"];
 export function EditorSidebar({ onModuleSelect }: { onModuleSelect?: () => void } = {}) {
   const t = useTranslations("editor");
   const tMeta = useTranslations("moduleMeta");
-  const { booklet, activeModuleId, setActiveModule, toggleModule, reorderModules, addModule } = useEditorStore();
+  const { booklet, activeModuleId, setActiveModule, toggleModule, reorderModules, addModule, removeModule } = useEditorStore();
   const [tab, setTab] = useState<"modules" | "appearance">("appearance");
   const { isPaid, can } = usePlan();
   const [showUpgrade, setShowUpgrade] = useState(false);
@@ -101,6 +101,14 @@ export function EditorSidebar({ onModuleSelect }: { onModuleSelect?: () => void 
                   isActive={module.id === activeModuleId}
                   onClick={() => { setActiveModule(module.id); onModuleSelect?.(); }}
                   onToggle={() => toggleModule(module.id)}
+                  onRemove={MODULE_META[module.type].optional ? () => {
+                    if (!confirm(t("removeModuleConfirm", { name: tMeta(`${module.type}.label`) }))) return;
+                    if (activeModuleId === module.id) {
+                      const fallback = sortedModules.find(m => m.id !== module.id);
+                      if (fallback) setActiveModule(fallback.id);
+                    }
+                    removeModule(module.id);
+                  } : undefined}
                 />
               ))}
             </SortableContext>
@@ -162,13 +170,15 @@ export function EditorSidebar({ onModuleSelect }: { onModuleSelect?: () => void 
 }
 
 function SortableModuleItem({
-  module, isActive, onClick, onToggle,
+  module, isActive, onClick, onToggle, onRemove,
 }: {
   module: BookletModule;
   isActive: boolean;
   onClick: () => void;
   onToggle: () => void;
+  onRemove?: () => void;
 }) {
+  const t = useTranslations("editor");
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: module.id });
   const tMeta = useTranslations("moduleMeta");
   const meta = MODULE_META[module.type];
@@ -205,6 +215,17 @@ function SortableModuleItem({
       <span className={`flex-1 text-sm font-medium truncate ${isActive ? "text-orange-700" : module.enabled ? "text-gray-700" : "text-gray-400"}`}>
         {tMeta(`${module.type}.label`)}
       </span>
+
+      {/* Retirer — modules optionnels uniquement (les modules principaux se masquent) */}
+      {onRemove && (
+        <button
+          onClick={(e) => { e.stopPropagation(); onRemove(); }}
+          aria-label={t("removeModule")}
+          title={t("removeModule")}
+          className="shrink-0 p-1.5 rounded-lg text-gray-300 hover:text-red-500 hover:bg-red-50 transition-all">
+          <Trash2 className="w-3.5 h-3.5" />
+        </button>
+      )}
 
       {/* Toggle visibility — toujours visible */}
       <button
@@ -391,6 +412,15 @@ function SidebarAppearance() {
       </div>
 
       <div className="p-4 space-y-4">
+        {/* Nom interne du livret (tableau de bord) */}
+        <div>
+          <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">{t("bookletTitle")}</label>
+          <input type="text" value={booklet.title} onChange={(e) => updateBookletField("title", e.target.value)}
+            onBlur={(e) => { if (!e.target.value.trim()) updateBookletField("title", booklet.propertyName || "Livret"); }}
+            className={ibase} />
+          <p className="text-[11px] text-gray-400 mt-1.5 leading-relaxed">{t("bookletTitleHint")}</p>
+        </div>
+
         {/* Nom */}
         <div>
           <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">{t("propertyName")}</label>

@@ -17,7 +17,9 @@ import {
   Baby, Dog, Waves, Briefcase, Info, Bus,
   Users, Volume2, Cigarette, PartyPopper,
   Home, LogOut, QrCode, Sun, Heart, ShoppingBag, Minus, Plus, Mail,
+  Accessibility, Leaf,
 } from "lucide-react";
+import { PlacesList, parsePlacesField } from "./PlacesList";
 
 // ─── i18n Context ─────────────────────────────────────────────────────────────
 
@@ -348,6 +350,10 @@ function PageHome({ booklet, setSheet }: { booklet: Booklet; setSheet: (id: stri
   const pool          = useMod(booklet, "pool");
   const coworking     = useMod(booklet, "coworking");
   const transport     = useMod(booklet, "transport");
+  const accessibility = useMod(booklet, "accessibility");
+  const eco           = useMod(booklet, "eco");
+  const practical     = useMod(booklet, "practical");
+  const experiences   = useMod(booklet, "experiences");
   const tidesModule   = useMod(booklet, "tides");
   const weatherModule = useMod(booklet, "weather");
   const addonsModule  = useMod(booklet, "addons");
@@ -375,6 +381,10 @@ function PageHome({ booklet, setSheet }: { booklet: Booklet; setSheet: (id: stri
     { id: "pets",      label: tr("pets"),           icon: <Dog size={18} color={C.ink} />,             tint: C.peach,  show: !!petsModule,                     order: moduleOrder("pets") },
     { id: "coworking", label: tr("coworking"),      icon: <Briefcase size={18} color={C.ink} />,       tint: C.lilac,  show: !!coworking,                      order: moduleOrder("coworking") },
     { id: "transport", label: tr("transport"),      icon: <Bus size={18} color={C.ink} />,             tint: C.yellow, show: !!transport,                      order: moduleOrder("transport") },
+    { id: "accessibility", label: tr("accessibility"), icon: <Accessibility size={18} color={C.ink} />, tint: C.blue, show: ["access", "elevator", "bathroom", "equipment"].some(k => g(accessibility, k)) || hasPhotos(accessibility), order: moduleOrder("accessibility") },
+    { id: "eco",       label: tr("eco"),            icon: <Leaf size={18} color={C.ink} />,            tint: C.green,  show: ["sorting", "energy", "water", "other"].some(k => g(eco, k)) || hasPhotos(eco), order: moduleOrder("eco") },
+    { id: "practical", label: tr("practical"),      icon: <Info size={18} color={C.ink} />,            tint: C.lilac,  show: ["pharmacy", "doctor", "supermarket", "laundry", "city_hall"].some(k => g(practical, k)) || hasPhotos(practical), order: moduleOrder("practical") },
+    { id: "experiences", label: tr("experiences"),  icon: <Star size={18} color={C.ink} />,            tint: C.peach,  show: ["hidden_gems", "activities", "events"].some(k => g(experiences, k)) || parsePlacesField(g(experiences, "places")).length > 0 || hasPhotos(experiences), order: moduleOrder("experiences") },
     { id: "tides",     label: tr("tides"),          icon: <Waves size={18} color={C.ink} />,           tint: C.blue,   show: !!(tidesModule && g(tidesModule, "port_id")), order: moduleOrder("tides") },
     { id: "weather",   label: tr("weather"),        icon: <Sun size={18} color={C.ink} />,             tint: C.yellow, show: !!weatherModule,                  order: moduleOrder("weather") },
   ].filter(c => c.show).sort((a, b) => a.order - b.order);
@@ -485,6 +495,10 @@ function HomeSheets({ booklet, sheet, onClose }: { booklet: Booklet; sheet: stri
   const pool          = useMod(booklet, "pool");
   const coworking     = useMod(booklet, "coworking");
   const transport     = useMod(booklet, "transport");
+  const accessibility = useMod(booklet, "accessibility");
+  const eco           = useMod(booklet, "eco");
+  const practical     = useMod(booklet, "practical");
+  const experiences   = useMod(booklet, "experiences");
   const tidesModule   = useMod(booklet, "tides");
   const weatherModule = useMod(booklet, "weather");
   const checkoutModule = useMod(booklet, "checkout");
@@ -612,6 +626,39 @@ function HomeSheets({ booklet, sheet, onClose }: { booklet: Booklet; sheet: stri
         <InfoBlock label={tr("taxi")} value={g(transport, "taxi")} />
         <InfoBlock label={tr("bikes")} value={g(transport, "bike")} />
         <InfoBlock label={tr("airport")} value={g(transport, "airport")} />
+      </Sheet>
+
+      <Sheet open={sheet === "accessibility"} onClose={onClose} tint={C.blue} icon={<Accessibility size={18} color={C.ink} />} title={tr("accessibility")} photos={accessibility}>
+        <InfoBlock label={tr("access")} value={g(accessibility, "access")} />
+        <InfoBlock label={tr("elevator")} value={g(accessibility, "elevator")} />
+        <InfoBlock label={tr("bathroom")} value={g(accessibility, "bathroom")} />
+        <InfoBlock label={tr("pmr_equip")} value={g(accessibility, "equipment")} />
+      </Sheet>
+
+      <Sheet open={sheet === "eco"} onClose={onClose} tint={C.green} icon={<Leaf size={18} color={C.ink} />} title={tr("eco")} photos={eco}>
+        <InfoBlock label={tr("waste")} value={g(eco, "sorting")} />
+        <InfoBlock label={tr("energy")} value={g(eco, "energy")} />
+        <InfoBlock label={tr("water")} value={g(eco, "water")} />
+        <InfoBlock label={tr("green")} value={g(eco, "other")} />
+      </Sheet>
+
+      <Sheet open={sheet === "practical"} onClose={onClose} tint={C.lilac} icon={<Info size={18} color={C.ink} />} title={tr("practical")} photos={practical}>
+        <InfoBlock label={tr("pharmacy")} value={g(practical, "pharmacy")} />
+        <InfoBlock label={tr("doctor")} value={g(practical, "doctor")} />
+        <InfoBlock label={tr("supermarket")} value={g(practical, "supermarket")} />
+        <InfoBlock label={tr("laundry")} value={g(practical, "laundry")} />
+        <InfoBlock label={tr("city_hall")} value={g(practical, "city_hall")} />
+      </Sheet>
+
+      <Sheet open={sheet === "experiences"} onClose={onClose} tint={C.peach} icon={<Star size={18} color={C.ink} />} title={tr("experiences")} photos={experiences}>
+        <InfoBlock label={tr("favorites")} value={g(experiences, "hidden_gems")} />
+        <InfoBlock label={tr("recommended")} value={g(experiences, "activities")} />
+        <InfoBlock label={tr("local_events")} value={g(experiences, "events")} />
+        {parsePlacesField(g(experiences, "places")).length > 0 && (
+          <div style={{ background: C.card, border: `1px solid ${C.sep}`, borderRadius: 18, padding: "12px 16px 4px", marginBottom: 10 }}>
+            <PlacesList raw={g(experiences, "places")} label={tr("places")} accent={C.red} labelColor={C.label} subColor={C.sub} sepColor={C.sep} />
+          </div>
+        )}
       </Sheet>
 
       <Sheet open={sheet === "tides"} onClose={onClose} tint={C.blue} icon={<Waves size={18} color={C.ink} />} title={tr("tides")}>

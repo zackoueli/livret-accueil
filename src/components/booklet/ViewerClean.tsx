@@ -10,6 +10,7 @@ import { linkify } from "./linkify";
 import { ModulePhotos, hasPhotos } from "./ModulePhotos";
 import { useAddonServices, useAddonPurchase, useAddonPurchaseConfirmation, fmtAddonPrice, computeServiceTotal } from "@/components/booklet/AddonsSection";
 import { InitialLangCtx } from "./langContext";
+import { PlacesList, parsePlacesField } from "./PlacesList";
 import {
   Copy, Check, MapPin, Clock, Users, Phone, Mail, Navigation,
   Star, ChevronRight, ChevronDown, Globe, QrCode, Menu, X, Minus, Plus,
@@ -896,11 +897,16 @@ function PageArea({ booklet, accent }: { booklet: Booklet; accent: string }) {
         </FieldCard>
       )}
 
-      <OptionalCard mod={experiences} title={tr("experiences")} rows={[
-        { key: "hidden_gems", label: tr("favorites") },
-        { key: "activities",  label: tr("recommended") },
-        { key: "events",      label: tr("local_events") },
-      ]} />
+      {experiences && (["hidden_gems", "activities", "events"].some(k => g(experiences, k)) || parsePlacesField(g(experiences, "places")).length > 0 || hasPhotos(experiences)) && (
+        <FieldCard title={tr("experiences")} photos={experiences}>
+          <DisclosureList mod={experiences} rows={[
+            { key: "hidden_gems", label: tr("favorites") },
+            { key: "activities",  label: tr("recommended") },
+            { key: "events",      label: tr("local_events") },
+          ]} />
+          <PlacesList raw={g(experiences, "places")} label={tr("places")} accent={accent} labelColor={C.label} subColor={C.sub} sepColor={C.sep} style={{ marginTop: 14 }} />
+        </FieldCard>
+      )}
 
 
       {tidesMod && g(tidesMod, "port_id") && (

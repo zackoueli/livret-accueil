@@ -10,6 +10,7 @@ import { linkify, shortLinks } from "./linkify";
 import { ModulePhotos, hasPhotos } from "./ModulePhotos";
 import { useAddonServices, useAddonPurchase, useAddonPurchaseConfirmation, fmtAddonPrice, computeServiceTotal } from "@/components/booklet/AddonsSection";
 import { InitialLangCtx } from "./langContext";
+import { PlacesList, parsePlacesField } from "./PlacesList";
 import {
   Wifi, Copy, Check, MapPin, Clock, Key, Car, Thermometer, Wind, Tv, Mailbox,
   Info, Users, Cigarette, Dog, Volume2, PartyPopper, UtensilsCrossed, Trash2,
@@ -1178,11 +1179,20 @@ function TabArea({ booklet, accent }: { booklet: Booklet; accent: string }) {
             { key: "activities",  icon: <MapPin size={18} color="#3B82F6" />,     color: "#3B82F6", label: tr("recommended") },
             { key: "events",      icon: <PartyPopper size={18} color="#10B981" />, color: "#10B981", label: tr("local_events") },
           ].filter(f => g(experiences, f.key));
-          if (!rows.length) return null;
+          const hasPlaces = parsePlacesField(g(experiences, "places")).length > 0;
+          if (!rows.length && !hasPlaces && !hasPhotos(experiences)) return null;
           return (
             <div style={{ marginBottom: 28 }}>
               <SectionTitle>{tr("experiences")}</SectionTitle>
-              <Card>{rows.map((f, i) => <ExpandableRow key={f.key} icon={<IconBox color={f.color}>{f.icon}</IconBox>} title={f.label} content={g(experiences, f.key)} accent={accent} last={i === rows.length - 1} />)}</Card>
+              {rows.length > 0 && (
+                <Card>{rows.map((f, i) => <ExpandableRow key={f.key} icon={<IconBox color={f.color}>{f.icon}</IconBox>} title={f.label} content={g(experiences, f.key)} accent={accent} last={i === rows.length - 1} />)}</Card>
+              )}
+              {hasPlaces && (
+                <Card style={{ marginTop: rows.length ? 10 : 0, padding: "12px 18px 6px" }}>
+                  <PlacesList raw={g(experiences, "places")} label={tr("places")} accent={accent} labelColor={C.label} subColor={C.sub} sepColor={C.sep} />
+                </Card>
+              )}
+              <ModulePhotos mod={experiences} style={{ marginTop: rows.length || hasPlaces ? 10 : 0 }} />
             </div>
           );
         })()}

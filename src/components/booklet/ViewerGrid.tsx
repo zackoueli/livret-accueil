@@ -10,6 +10,7 @@ import { linkify, shortLinks } from "./linkify";
 import { ModulePhotos, hasPhotos } from "./ModulePhotos";
 import { useAddonServices, useAddonPurchase, useAddonPurchaseConfirmation, fmtAddonPrice, computeServiceTotal } from "@/components/booklet/AddonsSection";
 import { InitialLangCtx } from "./langContext";
+import { PlacesList, parsePlacesField } from "./PlacesList";
 import {
   Wifi, Key, Thermometer, Wind, Tv, ScrollText, UtensilsCrossed,
   Sparkles, Shield, Phone, Star, MapPin, Clock, Navigation,
@@ -104,6 +105,7 @@ const MODULE_COLORS: Record<string, string> = {
   accessibility: "#3B82F6",
   eco:       "#10B981",
   practical: "#6B7280",
+  experiences: "#F59E0B",
 };
 
 // ─── Drawer ───────────────────────────────────────────────────────────────────
@@ -402,6 +404,7 @@ function PageHome({ booklet, accent, setDrawer }: { booklet: Booklet; accent: st
   const accessibility = useMod(booklet, "accessibility");
   const eco           = useMod(booklet, "eco");
   const practical     = useMod(booklet, "practical");
+  const experiences   = useMod(booklet, "experiences");
   const checkoutModule = useMod(booklet, "checkout");
   const tidesModule   = useMod(booklet, "tides");
   const weatherModule = useMod(booklet, "weather");
@@ -435,6 +438,7 @@ function PageHome({ booklet, accent, setDrawer }: { booklet: Booklet; accent: st
     { id: "accessibility", label: tr("accessibility"), icon: <Accessibility size={20} color="#fff" />, color: MODULE_COLORS.accessibility, show: ["access", "elevator", "bathroom", "equipment"].some(k => g(accessibility, k)) || hasPhotos(accessibility), order: moduleOrder("accessibility") },
     { id: "eco",       label: tr("eco"),               icon: <Leaf size={20} color="#fff" />,            color: MODULE_COLORS.eco,       show: ["sorting", "energy", "water", "other"].some(k => g(eco, k)) || hasPhotos(eco), order: moduleOrder("eco") },
     { id: "practical", label: tr("practical"),         icon: <Info size={20} color="#fff" />,            color: MODULE_COLORS.practical, show: ["pharmacy", "doctor", "supermarket", "laundry", "city_hall"].some(k => g(practical, k)) || hasPhotos(practical), order: moduleOrder("practical") },
+    { id: "experiences", label: tr("experiences"),   icon: <Star size={20} color="#fff" />,            color: MODULE_COLORS.experiences, show: ["hidden_gems", "activities", "events"].some(k => g(experiences, k)) || parsePlacesField(g(experiences, "places")).length > 0 || hasPhotos(experiences), order: moduleOrder("experiences") },
     { id: "tides",     label: tr("tides"),             icon: <Waves size={20} color="#fff" />,           color: "#0EA5E9",               show: !!(tidesModule && g(tidesModule, "port_id")),                                      order: moduleOrder("tides") },
     { id: "weather",   label: tr("weather"),           icon: <Sun size={20} color="#fff" />,             color: "#F59E0B",               show: !!weatherModule,                                                                   order: moduleOrder("weather") },
   ].filter(b => b.show).sort((a, b) => a.order - b.order);
@@ -546,6 +550,7 @@ function HomeDrawers({ booklet, accent, drawer, onClose }: { booklet: Booklet; a
   const accessibility = useMod(booklet, "accessibility");
   const eco           = useMod(booklet, "eco");
   const practical     = useMod(booklet, "practical");
+  const experiences   = useMod(booklet, "experiences");
   const checkoutModule = useMod(booklet, "checkout");
   const tidesModule   = useMod(booklet, "tides");
   const weatherModule = useMod(booklet, "weather");
@@ -730,6 +735,13 @@ function HomeDrawers({ booklet, accent, drawer, onClose }: { booklet: Booklet; a
         <InfoRow icon={<Store size={18} color={C.green} />} label={tr("supermarket")} value={g(practical, "supermarket")} color={C.green} />
         <InfoRow icon={<WashingMachine size={18} color="#8B5CF6" />} label={tr("laundry")} value={g(practical, "laundry")} color="#8B5CF6" />
         <InfoRow icon={<Building2 size={18} color={C.muted} />} label={tr("city_hall")} value={g(practical, "city_hall")} color={C.muted} last />
+      </Drawer>
+
+      <Drawer open={drawer === "experiences"} onClose={onClose} title={tr("experiences")} icon={<Star size={20} color={MODULE_COLORS.experiences} />} color={MODULE_COLORS.experiences} photos={experiences}>
+        <InfoRow icon={<Star size={18} color={C.orange} />} label={tr("favorites")} value={g(experiences, "hidden_gems")} color={C.orange} />
+        <InfoRow icon={<MapPin size={18} color={C.blue} />} label={tr("recommended")} value={g(experiences, "activities")} color={C.blue} />
+        <InfoRow icon={<PartyPopper size={18} color={C.green} />} label={tr("local_events")} value={g(experiences, "events")} color={C.green} last />
+        <PlacesList raw={g(experiences, "places")} label={tr("places")} accent={accent} labelColor={C.label} subColor={C.sub} sepColor={C.sep} style={{ marginTop: 8 }} />
       </Drawer>
 
       <Drawer open={drawer === "tides"} onClose={onClose} title={tr("tides")} icon={<Waves size={20} color="#0EA5E9" />} color="#0EA5E9">

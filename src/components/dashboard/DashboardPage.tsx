@@ -7,11 +7,11 @@ import { Suspense } from "react";
 import {
   Plus, BookOpen, Eye, Pencil, Trash2, Share2, Lock,
   LogOut, Crown, Globe, Clock, MoreHorizontal, Settings, BarChart2, Copy, HelpCircle, PlayCircle,
-  Monitor, Smartphone, Search, ArrowRight, Star, Folder, FolderOpen, FolderPlus, X, Check, ChevronRight, AlertTriangle, Gift, Wallet,
+  Monitor, Smartphone, Search, ArrowRight, Star, Folder, FolderOpen, FolderPlus, X, Check, ChevronRight, AlertTriangle, Gift, Wallet, Type,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useAuthStore } from "@/store/authStore";
-import { getUserBooklets, createBooklet, deleteBooklet, duplicateBooklet, getUserFolders, createFolder, updateFolder, deleteFolder, moveBookletToFolder } from "@/lib/booklets";
+import { getUserBooklets, createBooklet, deleteBooklet, duplicateBooklet, updateBooklet, getUserFolders, createFolder, updateFolder, deleteFolder, moveBookletToFolder } from "@/lib/booklets";
 import { signOut } from "@/lib/auth";
 import { Booklet, Folder as FolderType, SupportedLang } from "@/types";
 import { ShareModal } from "./ShareModal";
@@ -207,6 +207,18 @@ function DashboardPageInner() {
     await deleteBooklet(id);
     setBooklets((prev) => prev.filter((b) => b.id !== id));
     toast.success(t("deleted"));
+  };
+
+  const handleRename = async (booklet: Booklet) => {
+    const title = prompt(t("renamePrompt"), booklet.title)?.trim();
+    if (!title || title === booklet.title) return;
+    try {
+      await updateBooklet(booklet.id, { title });
+      setBooklets(prev => prev.map(b => b.id === booklet.id ? { ...b, title } : b));
+      toast.success(t("renamed"));
+    } catch {
+      toast.error(t("renameError"));
+    }
   };
 
   const handleDuplicate = async (booklet: Booklet) => {
@@ -548,6 +560,7 @@ function DashboardPageInner() {
                       onShare={() => setShareBooklet(booklet)}
                       onAnalytics={() => can("analytics") ? setAnalyticsBooklet(booklet) : requirePlan(t("analyticsPro"))}
                       onDuplicate={() => handleDuplicate(booklet)}
+                      onRename={() => handleRename(booklet)}
                       onDelete={() => handleDelete(booklet.id)}
                       onMoveToFolder={(folderId) => handleMoveToFolder(booklet, folderId)}
                     />
@@ -674,7 +687,7 @@ function EmptyState({ onCreate }: { onCreate: () => void }) {
   );
 }
 
-function BookletCard({ booklet, folders, isFree, onEdit, onPreview, onShare, onAnalytics, onDuplicate, onDelete, onMoveToFolder }: {
+function BookletCard({ booklet, folders, isFree, onEdit, onPreview, onShare, onAnalytics, onDuplicate, onRename, onDelete, onMoveToFolder }: {
   booklet: Booklet;
   folders: FolderType[];
   isFree: boolean;
@@ -683,6 +696,7 @@ function BookletCard({ booklet, folders, isFree, onEdit, onPreview, onShare, onA
   onShare: () => void;
   onAnalytics: () => void;
   onDuplicate: () => void;
+  onRename: () => void;
   onDelete: () => void;
   onMoveToFolder: (folderId: string | null) => void;
 }) {
@@ -762,6 +776,10 @@ function BookletCard({ booklet, folders, isFree, onEdit, onPreview, onShare, onA
               <button onClick={() => { onDuplicate(); setMenuOpen(false); }}
                 className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-50 transition-colors">
                 <Copy className="w-4 h-4 text-gray-400" /> {t("duplicate")}
+              </button>
+              <button onClick={() => { setMenuOpen(false); onRename(); }}
+                className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-50 transition-colors">
+                <Type className="w-4 h-4 text-gray-400" /> {t("rename")}
               </button>
 
               {/* Déplacer vers dossier */}
